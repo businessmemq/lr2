@@ -1,0 +1,91 @@
+<mxfile host="app.diagrams.net" agent="OpenCode">
+  <diagram id="streaming-vs-batch" name="Streaming vs Batch">
+    <mxGraphModel dx="1803" dy="770" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sensor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="IoT-датчики /&#xa;симулятор&#xa;event_id, event_time" vertex="1">
+          <mxGeometry height="80" width="150" x="40" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="broker" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Kafka / Redpanda&#xa;topic sensor-events&#xa;key=device_id, retention" vertex="1">
+          <mxGeometry height="100" width="180" x="250" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="flink" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Apache Flink&#xa;schema validation + quarantine&#xa;event-time watermark (15 min)&#xa;dedupe by event_id + windows" vertex="1">
+          <mxGeometry height="140" width="220" x="500" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="monitor" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Streaming monitoring&#xa;live metrics / alerts" vertex="1">
+          <mxGeometry height="75" width="180" x="830" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="AjhkwGJC202Ga-bxVsnJ-1" edge="1" parent="1" source="iceberg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1020" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="iceberg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Iceberg tables&#xa;raw events + aggregates + late events" vertex="1">
+          <mxGeometry height="90" width="220" x="820" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="MinIO&#xa;object storage" vertex="1">
+          <mxGeometry height="80" width="150" x="1140" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="trino" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Trino&#xa;SQL analytics" vertex="1">
+          <mxGeometry height="75" width="150" x="1140" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="batch" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="Batch reconciliation&#xa;replay raw history; dedupe&#xa;correct affected day totals" vertex="1">
+          <mxGeometry height="95" width="220" x="500" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="daily" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="Точный суточный отчёт&#xa;по event-time дню" vertex="1">
+          <mxGeometry height="75" width="220" x="830" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;" value="Легенда&#xa;Синий — источник&#xa;Жёлтый — брокер&#xa;Зелёный — потоковая обработка&#xa;Красный — lake/storage&#xa;Фиолетовый — потребители&#xa;Оранжевый — batch-пересчёт" vertex="1">
+          <mxGeometry height="150" width="300" x="40" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="sensor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="broker" value="события (возможны дубли/задержки)">
+          <mxGeometry relative="1" y="60" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="broker" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="flink" value="Kafka source; offsets/checkpoint">
+          <mxGeometry relative="1" x="-0.4286" y="70" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="flink" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="monitor" value="оконные метрики / alerts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="flink" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="iceberg" value="raw, агрегаты, late events">
+          <mxGeometry relative="1" x="-0.0476" y="-30" as="geometry">
+            <mxPoint x="30" y="-30" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="iceberg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="storage" value="Iceberg data files">
+          <mxGeometry relative="1" x="0.0476" y="10" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="trino" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="iceberg" value="SQL over Iceberg">
+          <mxGeometry relative="1" x="-0.3893" y="-57" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="iceberg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="batch" value="история из raw Iceberg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="batch" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" target="daily" value="исправленные суточные итоги">
+          <mxGeometry relative="1" x="-0.2143" y="-28" as="geometry">
+            <mxPoint x="-3" y="13" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="iceberg" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;" value="актуальные и сверенные данные">
+          <mxGeometry relative="1" x="-0.0435" y="-90" as="geometry">
+            <mxPoint x="-90" y="-85" as="offset" />
+            <Array as="points">
+              <mxPoint x="930" y="445" />
+              <mxPoint x="980" y="445" />
+            </Array>
+            <mxPoint x="990" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
